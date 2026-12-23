@@ -9,6 +9,15 @@ def test_health_check():
     assert response.json()["status"] == "ok"
     assert "version" in response.json()
 
+def test_cors_allows_the_configured_frontend_origin():
+    response = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert "access-control-allow-credentials" not in response.headers
+
+def test_cors_rejects_unconfigured_origins():
+    response = client.get("/health", headers={"Origin": "https://untrusted.example"})
+    assert "access-control-allow-origin" not in response.headers
+
 def test_summarize_record():
     payload = {
         "patient_id": "P-100",
