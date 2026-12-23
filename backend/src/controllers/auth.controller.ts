@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { isValidDateOfBirth } from '../utils/dateOfBirth';
 
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-jwt-key-for-shms-production';
@@ -138,6 +139,13 @@ export const register = async (req: Request, res: Response) => {
   try {
     const { email, password, firstName, lastName, phone, role, dateOfBirth, gender } = req.body;
 
+    if (!isValidDateOfBirth(dateOfBirth)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_DATE_OF_BIRTH', message: 'A valid date of birth is required' }
+      });
+    }
+
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
       return res.status(400).json({
@@ -159,7 +167,7 @@ export const register = async (req: Request, res: Response) => {
         phone,
         patientProfile: assignedRole === Role.PATIENT ? {
           create: {
-            dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : new Date('1990-01-01'),
+            dateOfBirth: new Date(dateOfBirth),
             gender: gender || 'Unspecified',
             medicalRecordNo: `MRN-${Date.now()}`
           }
