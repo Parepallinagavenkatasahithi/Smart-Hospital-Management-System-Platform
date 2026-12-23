@@ -20,10 +20,26 @@ export const getAppointments = async (req: AuthRequest, res: Response) => {
 
     if (req.user?.role === 'PATIENT') {
       const patient = await prisma.patient.findUnique({ where: { userId: req.user.userId } });
-      if (patient) where.patientId = patient.id;
+      if (!patient) {
+        return res.status(200).json({
+          success: true,
+          data: [],
+          pagination: { page, limit, total: 0, totalPages: 0 }
+        });
+      }
+
+      where.patientId = patient.id;
     } else if (req.user?.role === 'DOCTOR') {
       const staff = await prisma.staff.findUnique({ where: { userId: req.user.userId } });
-      if (staff) where.doctorId = staff.id;
+      if (!staff) {
+        return res.status(200).json({
+          success: true,
+          data: [],
+          pagination: { page, limit, total: 0, totalPages: 0 }
+        });
+      }
+
+      where.doctorId = staff.id;
     }
 
     const [appointments, total] = await Promise.all([
