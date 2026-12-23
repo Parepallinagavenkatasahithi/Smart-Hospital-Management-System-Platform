@@ -24,14 +24,7 @@ export default function ManagementDashboard() {
 
   if (loading) return <LoadingSkeleton rows={6} />;
 
-  const chartData = analytics?.monthlyTrends || [
-    { month: 'Jan', revenue: 45000, appointments: 120, admissions: 30 },
-    { month: 'Feb', revenue: 52000, appointments: 145, admissions: 35 },
-    { month: 'Mar', revenue: 61000, appointments: 170, admissions: 42 },
-    { month: 'Apr', revenue: 58000, appointments: 160, admissions: 38 },
-    { month: 'May', revenue: 67000, appointments: 190, admissions: 45 },
-    { month: 'Jun', revenue: 73000, appointments: 210, admissions: 50 }
-  ];
+  const chartData = analytics?.monthlyTrends || [];
 
   return (
     <div className="space-y-6">
@@ -84,6 +77,9 @@ export default function ManagementDashboard() {
       </div>
 
       {/* Visual Analytics Charts */}
+      {chartData.length === 0 && (
+        <p className="text-sm text-health-olive">Historical trends are unavailable until trend reporting is configured.</p>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl border border-health-gray p-6 shadow-sm space-y-4">
           <h2 className="text-base font-bold text-health-charcoal">Revenue & Financial Growth Trend</h2>

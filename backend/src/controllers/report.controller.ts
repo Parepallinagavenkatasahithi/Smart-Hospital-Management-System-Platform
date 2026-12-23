@@ -41,14 +41,7 @@ export const getExecutiveAnalytics = async (req: AuthRequest, res: Response) => 
         occupancyRate,
         pendingLabRequests,
         lowStockMedicines,
-        monthlyTrends: [
-          { month: 'Jan', revenue: 45000, appointments: 120, admissions: 30 },
-          { month: 'Feb', revenue: 52000, appointments: 145, admissions: 35 },
-          { month: 'Mar', revenue: 61000, appointments: 170, admissions: 42 },
-          { month: 'Apr', revenue: 58000, appointments: 160, admissions: 38 },
-          { month: 'May', revenue: 67000, appointments: 190, admissions: 45 },
-          { month: 'Jun', revenue: 73000, appointments: 210, admissions: 50 }
-        ]
+        monthlyTrends: []
       }
     });
   } catch (error: any) {
