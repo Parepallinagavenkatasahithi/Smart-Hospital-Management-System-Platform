@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient, AppointmentStatus } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { parseAppointmentDate } from '../utils/appointmentDate';
 
 const prisma = new PrismaClient();
 
@@ -65,13 +66,21 @@ export const createAppointment = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Missing required appointment parameters' } });
     }
 
+    const parsedAppointmentDate = parseAppointmentDate(appointmentDate);
+    if (!parsedAppointmentDate) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_APPOINTMENT_DATE', message: 'Appointment date must be a valid date' }
+      });
+    }
+
     const appointment = await prisma.appointment.create({
       data: {
         appointmentNo: `APT-${Date.now()}`,
         patientId: targetPatientId,
         doctorId,
         departmentId,
-        appointmentDate: new Date(appointmentDate),
+        appointmentDate: parsedAppointmentDate,
         timeSlot: timeSlot || '09:00 AM',
         reason,
         status: AppointmentStatus.SCHEDULED
