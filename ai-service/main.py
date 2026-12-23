@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional, List
@@ -47,27 +47,22 @@ def health_check():
 
 @app.post("/api/ai/summarize-record")
 def summarize_record(request: RecordRequest):
-    if not request.clinical_notes:
-        raise HTTPException(status_code=400, detail="Clinical notes are required for record summarization.")
-        
+    note_excerpt = request.clinical_notes[:150]
+    if len(request.clinical_notes) > 150:
+        note_excerpt += "..."
+
     summary_text = (
-        f"Clinical AI Summary for Patient [{request.patient_id}]:\n"
-        f"• Key Observations: {request.clinical_notes[:150]}...\n"
-        f"• Lab Evaluation: {request.lab_results if request.lab_results else 'Standard parameters verified.'}\n"
+        f"Clinical Summary for Patient [{request.patient_id}]:\n"
+        f"• Submitted Notes: {note_excerpt}\n"
+        f"• Submitted Lab Results: {request.lab_results if request.lab_results else 'No lab results provided.'}\n"
         f"\n{SAFETY_DISCLAIMER}"
     )
 
     return {
         "patient_id": request.patient_id,
         "summary": summary_text,
-        "key_observations": [
-          "Patient symptoms documented and categorized",
-          "Vitals and diagnostic tests within acceptable clinical thresholds"
-        ],
-        "recommended_actions": [
-          "Review summary during next physician consultation",
-          "Monitor patient compliance with prescribed regimen"
-        ],
+        "key_observations": [],
+        "recommended_actions": [],
         "disclaimer": SAFETY_DISCLAIMER
     }
 

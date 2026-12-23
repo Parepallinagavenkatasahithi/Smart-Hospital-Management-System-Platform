@@ -21,6 +21,18 @@ def test_summarize_record():
     assert data["patient_id"] == "P-100"
     assert "summary" in data
     assert "disclaimer" in data
+    assert data["key_observations"] == []
+    assert data["recommended_actions"] == []
+
+def test_summarize_record_does_not_claim_missing_labs_are_normal():
+    response = client.post(
+        "/api/ai/summarize-record",
+        json={"patient_id": "P-100", "clinical_notes": "Patient reports headache."}
+    )
+    assert response.status_code == 200
+    summary = response.json()["summary"].lower()
+    assert "no lab results provided" in summary
+    assert "verified" not in summary
 
 def test_patient_summary():
     payload = {
