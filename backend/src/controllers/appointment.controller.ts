@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient, AppointmentStatus } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { isAppointmentStatus } from '../utils/appointmentStatus';
 
 const prisma = new PrismaClient();
 
@@ -94,10 +95,17 @@ export const updateAppointmentStatus = async (req: AuthRequest, res: Response) =
     const { id } = req.params;
     const { status, notes } = req.body;
 
+    if (!isAppointmentStatus(status)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_APPOINTMENT_STATUS', message: 'Appointment status is invalid' }
+      });
+    }
+
     const appointment = await prisma.appointment.update({
       where: { id },
       data: {
-        status: status as AppointmentStatus,
+        status,
         notes: notes || undefined
       }
     });
