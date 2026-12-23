@@ -58,7 +58,14 @@ export const createAppointment = async (req: AuthRequest, res: Response) => {
     let targetPatientId = patientId;
     if (req.user?.role === 'PATIENT') {
       const p = await prisma.patient.findUnique({ where: { userId: req.user.userId } });
-      if (p) targetPatientId = p.id;
+      if (!p) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'PATIENT_PROFILE_NOT_FOUND', message: 'Patient profile not found' }
+        });
+      }
+
+      targetPatientId = p.id;
     }
 
     if (!targetPatientId || !doctorId || !departmentId || !appointmentDate) {
