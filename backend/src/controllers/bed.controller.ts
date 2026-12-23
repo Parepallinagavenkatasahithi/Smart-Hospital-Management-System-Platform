@@ -1,6 +1,7 @@
 import { Response } from 'express';
-import { PrismaClient, BedStatus } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { isBedStatus } from '../utils/bedStatus';
 
 const prisma = new PrismaClient();
 
@@ -24,9 +25,16 @@ export const updateBedStatus = async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
     const { status } = req.body;
 
+    if (!isBedStatus(status)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_BED_STATUS', message: 'Bed status is invalid' }
+      });
+    }
+
     const bed = await prisma.bed.update({
       where: { id },
-      data: { status: status as BedStatus }
+      data: { status }
     });
 
     return res.status(200).json({ success: true, data: bed });
