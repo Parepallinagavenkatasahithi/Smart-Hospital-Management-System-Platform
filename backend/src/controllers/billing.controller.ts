@@ -15,7 +15,11 @@ export const getInvoices = async (req: AuthRequest, res: Response) => {
 
     if (req.user?.role === 'PATIENT') {
       const p = await prisma.patient.findUnique({ where: { userId: req.user.userId } });
-      if (p) where.patientId = p.id;
+      if (!p) {
+        return res.status(200).json({ success: true, data: [] });
+      }
+
+      where.patientId = p.id;
     }
 
     const invoices = await prisma.invoice.findMany({
