@@ -34,6 +34,16 @@ def test_patient_summary():
     data = response.json()
     assert data["status"] == "STABLE"
 
+def test_patient_summary_does_not_infer_absent_medical_history():
+    response = client.post(
+        "/api/ai/patient-summary",
+        json={"patient_id": "P-102"}
+    )
+    assert response.status_code == 200
+    summary = response.json()["summary"]
+    assert "No medical history provided." in summary
+    assert "No chronic conditions recorded." not in summary
+
 def test_chat_assistant():
     payload = {
         "user_id": "U-123",
