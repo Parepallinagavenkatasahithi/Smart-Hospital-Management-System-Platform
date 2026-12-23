@@ -52,7 +52,17 @@ export const toggleUserStatus = async (req: AuthRequest, res: Response) => {
 
     const updated = await prisma.user.update({
       where: { id },
-      data: { isActive: !user.isActive }
+      data: { isActive: !user.isActive },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        firstName: true,
+        lastName: true,
+        phone: true,
+        isActive: true,
+        createdAt: true
+      }
     });
 
     return res.status(200).json({ success: true, data: updated });
