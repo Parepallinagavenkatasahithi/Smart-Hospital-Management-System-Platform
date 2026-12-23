@@ -76,7 +76,7 @@ def patient_summary(request: PatientSummaryRequest):
     summary_text = (
         f"Patient Longitudinal Health Profile [{request.patient_id}]:\n"
         f"Demographics: Age {request.age if request.age else 'N/A'}, Gender {request.gender if request.gender else 'N/A'}.\n"
-        f"Medical History Summary: {request.medical_history if request.medical_history else 'No chronic conditions recorded.'}\n"
+        f"Medical History Summary: {request.medical_history if request.medical_history else 'No medical history provided.'}\n"
         f"\n{SAFETY_DISCLAIMER}"
     )
 
