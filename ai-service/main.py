@@ -83,7 +83,7 @@ def patient_summary(request: PatientSummaryRequest):
     return {
         "patient_id": request.patient_id,
         "summary": summary_text,
-        "status": "STABLE",
+        "status": "NOT_ASSESSED",
         "disclaimer": SAFETY_DISCLAIMER
     }
 
