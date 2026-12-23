@@ -32,8 +32,8 @@ export const getAppointments = async (req: AuthRequest, res: Response) => {
         skip,
         take: limit,
         include: {
-          patient: { include: { user: true } },
-          doctor: { include: { user: true } },
+          patient: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
+          doctor: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
           department: true
         },
         orderBy: { appointmentDate: 'desc' }
