@@ -68,14 +68,23 @@ export const createPrescription = async (req: AuthRequest, res: Response) => {
 export const dispensePrescription = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const prescription = await prisma.prescription.update({
-      where: { id },
+    const updated = await prisma.prescription.updateMany({
+      where: { id, isDispensed: false },
       data: {
         isDispensed: true,
         dispensedAt: new Date()
       }
     });
 
+    if (updated.count === 0) {
+      const existing = await prisma.prescription.findUnique({ where: { id }, select: { id: true } });
+      if (!existing) {
+        return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Prescription not found' } });
+      }
+      return res.status(409).json({ success: false, error: { code: 'ALREADY_DISPENSED', message: 'Prescription has already been dispensed' } });
+    }
+
+    const prescription = await prisma.prescription.findUnique({ where: { id } });
     return res.status(200).json({ success: true, data: prescription });
   } catch (error: any) {
     return res.status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: error.message } });
