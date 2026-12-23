@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { getInvoices, createInvoice, recordPayment } from '../controllers/billing.controller';
-import { authenticateToken } from '../middleware/auth.middleware';
+import { authenticateToken, authorizeRoles } from '../middleware/auth.middleware';
 
 const router = Router();
 router.get('/', authenticateToken, getInvoices);
-router.post('/', authenticateToken, createInvoice);
-router.post('/payments', authenticateToken, recordPayment);
+router.post('/', authenticateToken, authorizeRoles('ACCOUNTANT', 'MANAGEMENT'), createInvoice);
+router.post('/payments', authenticateToken, authorizeRoles('ACCOUNTANT', 'MANAGEMENT'), recordPayment);
 export default router;
