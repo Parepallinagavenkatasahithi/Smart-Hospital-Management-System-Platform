@@ -4,7 +4,8 @@ export const errorHandler = (err: any, req: Request, res: Response, next: NextFu
   console.error('[SHMS Error Handler]:', err);
 
   const statusCode = err.statusCode || 500;
-  const message = err.message || 'Internal Server Error';
+  const isServerError = statusCode >= 500;
+  const message = isServerError ? 'Internal Server Error' : err.message || 'Internal Server Error';
   const errorCode = err.code || 'INTERNAL_ERROR';
 
   res.status(statusCode).json({
@@ -12,7 +13,7 @@ export const errorHandler = (err: any, req: Request, res: Response, next: NextFu
     error: {
       code: errorCode,
       message,
-      details: err.details || null
+      details: isServerError ? null : err.details || null
     }
   });
 };
