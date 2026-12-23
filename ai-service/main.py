@@ -19,20 +19,20 @@ app.add_middleware(
 )
 
 class RecordRequest(BaseModel):
-    patient_id: str
-    clinical_notes: str
-    lab_results: Optional[str] = ""
+    patient_id: str = Field(..., min_length=1, max_length=100)
+    clinical_notes: str = Field(..., min_length=1, max_length=20000)
+    lab_results: Optional[str] = Field(default="", max_length=10000)
 
 class PatientSummaryRequest(BaseModel):
-    patient_id: str
-    age: Optional[int] = None
-    gender: Optional[str] = None
-    medical_history: Optional[str] = None
+    patient_id: str = Field(..., min_length=1, max_length=100)
+    age: Optional[int] = Field(default=None, ge=0, le=130)
+    gender: Optional[str] = Field(default=None, max_length=100)
+    medical_history: Optional[str] = Field(default=None, max_length=20000)
 
 class ChatRequest(BaseModel):
-    user_id: str
-    message: str
-    context: Optional[str] = ""
+    user_id: str = Field(..., min_length=1, max_length=100)
+    message: str = Field(..., min_length=1, max_length=4000)
+    context: Optional[str] = Field(default="", max_length=10000)
 
 SAFETY_DISCLAIMER = "Disclaimer: This AI service provides informational and administrative summary support only. It is not a substitute for clinical judgment or medical diagnosis."
 

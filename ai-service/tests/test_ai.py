@@ -22,6 +22,13 @@ def test_summarize_record():
     assert "summary" in data
     assert "disclaimer" in data
 
+def test_summarize_record_rejects_oversized_clinical_notes():
+    response = client.post(
+        "/api/ai/summarize-record",
+        json={"patient_id": "P-100", "clinical_notes": "x" * 20001}
+    )
+    assert response.status_code == 422
+
 def test_patient_summary():
     payload = {
         "patient_id": "P-101",
@@ -44,3 +51,10 @@ def test_chat_assistant():
     assert response.status_code == 200
     data = response.json()
     assert "Prescriptions" in data["reply"] or "pharmacy" in data["reply"].lower()
+
+def test_chat_rejects_messages_over_the_limit():
+    response = client.post(
+        "/api/ai/chat",
+        json={"user_id": "U-123", "message": "x" * 4001}
+    )
+    assert response.status_code == 422
