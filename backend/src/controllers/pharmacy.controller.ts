@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { parseMedicineCatalogInput } from '../utils/medicineCatalogInput';
 
 const prisma = new PrismaClient();
 
@@ -34,16 +35,24 @@ export const getMedicines = async (req: AuthRequest, res: Response) => {
 export const addMedicine = async (req: AuthRequest, res: Response) => {
   try {
     const { name, genericName, category, manufacturer, unitPrice, totalStock, reorderLevel } = req.body;
+    const inventoryInput = parseMedicineCatalogInput({ unitPrice, totalStock, reorderLevel });
+    if (typeof name !== 'string' || name.trim() === ''
+      || typeof category !== 'string' || category.trim() === ''
+      || !inventoryInput) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_MEDICINE', message: 'Valid medicine name, category, price, and stock values are required' }
+      });
+    }
+
     const medicine = await prisma.medicine.create({
       data: {
         code: `MED-${Date.now()}`,
-        name,
+        name: name.trim(),
         genericName,
-        category,
+        category: category.trim(),
         manufacturer,
-        unitPrice: parseFloat(unitPrice),
-        totalStock: parseInt(totalStock) || 0,
-        reorderLevel: parseInt(reorderLevel) || 20
+        ...inventoryInput
       }
     });
 
