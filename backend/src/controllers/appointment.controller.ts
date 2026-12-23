@@ -94,6 +94,24 @@ export const updateAppointmentStatus = async (req: AuthRequest, res: Response) =
     const { id } = req.params;
     const { status, notes } = req.body;
 
+    const currentAppointment = await prisma.appointment.findUnique({ where: { id } });
+    if (!currentAppointment) {
+      return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Appointment not found' } });
+    }
+
+    const allowedTransitions: Record<AppointmentStatus, AppointmentStatus[]> = {
+      [AppointmentStatus.SCHEDULED]: [AppointmentStatus.CONFIRMED, AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW],
+      [AppointmentStatus.CONFIRMED]: [AppointmentStatus.IN_PROGRESS, AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW],
+      [AppointmentStatus.IN_PROGRESS]: [AppointmentStatus.COMPLETED],
+      [AppointmentStatus.COMPLETED]: [],
+      [AppointmentStatus.CANCELLED]: [],
+      [AppointmentStatus.NO_SHOW]: []
+    };
+
+    if (status !== currentAppointment.status && !allowedTransitions[currentAppointment.status].includes(status)) {
+      return res.status(409).json({ success: false, error: { code: 'INVALID_STATUS_TRANSITION', message: 'Appointment status cannot transition to the requested value' } });
+    }
+
     const appointment = await prisma.appointment.update({
       where: { id },
       data: {
