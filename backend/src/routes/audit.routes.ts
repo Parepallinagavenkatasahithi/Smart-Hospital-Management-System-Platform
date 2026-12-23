@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { getAuditLogs } from '../controllers/audit.controller';
-import { authenticateToken } from '../middleware/auth.middleware';
+import { authenticateToken, authorizeRoles } from '../middleware/auth.middleware';
 
 const router = Router();
-router.get('/', authenticateToken, getAuditLogs);
+router.get('/', authenticateToken, authorizeRoles('MANAGEMENT'), getAuditLogs);
 export default router;
