@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { patientDetailWhere } from '../utils/patientDetailWhere';
 
 const prisma = new PrismaClient();
 
@@ -45,7 +46,7 @@ export const getPatientById = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const patient = await prisma.patient.findUnique({
-      where: { id },
+      where: patientDetailWhere(id, req.user),
       include: {
         user: true,
         allergies: true,
