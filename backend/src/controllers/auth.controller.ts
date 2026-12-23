@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { createAuthServerErrorResponse } from '../utils/serverErrorResponse';
 
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-jwt-key-for-shms-production';
@@ -91,10 +92,7 @@ export const login = async (req: Request, res: Response) => {
       }
     });
   } catch (error: any) {
-    return res.status(500).json({
-      success: false,
-      error: { code: 'SERVER_ERROR', message: error.message }
-    });
+    return res.status(500).json(createAuthServerErrorResponse(error));
   }
 };
 
@@ -130,7 +128,7 @@ export const getMe = async (req: AuthRequest, res: Response) => {
       }
     });
   } catch (error: any) {
-    return res.status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: error.message } });
+    return res.status(500).json(createAuthServerErrorResponse(error));
   }
 };
 
@@ -179,6 +177,6 @@ export const register = async (req: Request, res: Response) => {
       }
     });
   } catch (error: any) {
-    return res.status(500).json({ success: false, error: { code: 'SERVER_ERROR', message: error.message } });
+    return res.status(500).json(createAuthServerErrorResponse(error));
   }
 };
