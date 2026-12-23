@@ -15,9 +15,10 @@ const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-jwt-key-for-shms-prod
 
 export const authenticateToken = (req: AuthRequest, res: Response, next: NextFunction) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const credentials = authHeader?.trim().split(/\s+/) ?? [];
+  const token = credentials[1];
 
-  if (!token) {
+  if (credentials.length !== 2 || credentials[0].toLowerCase() !== 'bearer' || !token) {
     return res.status(401).json({
       success: false,
       error: { code: 'UNAUTHORIZED', message: 'Access token is missing or malformed' }
@@ -29,9 +30,9 @@ export const authenticateToken = (req: AuthRequest, res: Response, next: NextFun
     req.user = decoded;
     next();
   } catch (error) {
-    return res.status(403).json({
+    return res.status(401).json({
       success: false,
-      error: { code: 'FORBIDDEN', message: 'Token is invalid or expired' }
+      error: { code: 'UNAUTHORIZED', message: 'Token is invalid or expired' }
     });
   }
 };
