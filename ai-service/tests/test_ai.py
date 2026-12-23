@@ -44,3 +44,14 @@ def test_chat_assistant():
     assert response.status_code == 200
     data = response.json()
     assert "Prescriptions" in data["reply"] or "pharmacy" in data["reply"].lower()
+
+def test_chat_does_not_claim_to_log_or_echo_unrecognized_messages():
+    private_message = "Patient Jane Doe is concerned about a diagnosis."
+    response = client.post(
+        "/api/ai/chat",
+        json={"user_id": "U-123", "message": private_message}
+    )
+    assert response.status_code == 200
+    reply = response.json()["reply"].lower()
+    assert "logged" not in reply
+    assert private_message.lower() not in reply
