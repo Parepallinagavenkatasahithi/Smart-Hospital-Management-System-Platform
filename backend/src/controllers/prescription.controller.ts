@@ -18,8 +18,8 @@ export const getPrescriptions = async (req: AuthRequest, res: Response) => {
     const prescriptions = await prisma.prescription.findMany({
       where,
       include: {
-        patient: { include: { user: true } },
-        doctor: { include: { user: true } },
+        patient: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
+        doctor: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
         items: { include: { medicine: true } }
       },
       orderBy: { createdAt: 'desc' }
