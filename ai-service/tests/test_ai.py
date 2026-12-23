@@ -34,6 +34,14 @@ def test_patient_summary():
     data = response.json()
     assert data["status"] == "STABLE"
 
+def test_patient_summary_preserves_age_zero():
+    response = client.post(
+        "/api/ai/patient-summary",
+        json={"patient_id": "P-INFANT", "age": 0}
+    )
+    assert response.status_code == 200
+    assert "Age 0," in response.json()["summary"]
+
 def test_chat_assistant():
     payload = {
         "user_id": "U-123",
