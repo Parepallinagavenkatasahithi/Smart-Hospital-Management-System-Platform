@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient, InvoiceStatus } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { parseInvoiceLineItems } from '../utils/invoiceLineItems';
 
 const prisma = new PrismaClient();
 
@@ -38,7 +39,15 @@ export const createInvoice = async (req: AuthRequest, res: Response) => {
   try {
     const { patientId, items, dueDate } = req.body;
 
-    const totalAmount = items.reduce((sum: number, item: any) => sum + (item.unitPrice * (item.quantity || 1)), 0);
+    const parsedItems = parseInvoiceLineItems(items);
+    if (!patientId || !parsedItems) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_INVOICE_ITEMS', message: 'A patient and valid invoice line items are required' }
+      });
+    }
+
+    const { totalAmount } = parsedItems;
     const invoice = await prisma.invoice.create({
       data: {
         invoiceNo: `INV-${Date.now()}`,
@@ -49,12 +58,7 @@ export const createInvoice = async (req: AuthRequest, res: Response) => {
         status: InvoiceStatus.PENDING,
         dueDate: dueDate ? new Date(dueDate) : new Date(Date.now() + 14 * 86400000),
         items: {
-          create: items.map((item: any) => ({
-            description: item.description,
-            quantity: item.quantity || 1,
-            unitPrice: parseFloat(item.unitPrice),
-            amount: parseFloat(item.unitPrice) * (item.quantity || 1)
-          }))
+          create: parsedItems.items
         }
       },
       include: { items: true }
