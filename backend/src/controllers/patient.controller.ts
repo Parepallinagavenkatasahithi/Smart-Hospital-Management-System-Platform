@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { publicUserSelect } from '../utils/publicUserSelect';
 
 const prisma = new PrismaClient();
 
@@ -25,7 +26,7 @@ export const getPatients = async (req: AuthRequest, res: Response) => {
         where,
         skip,
         take: limit,
-        include: { user: true },
+        include: { user: { select: publicUserSelect } },
         orderBy: { createdAt: 'desc' }
       }),
       prisma.patient.count({ where })
@@ -47,7 +48,7 @@ export const getPatientById = async (req: AuthRequest, res: Response) => {
     const patient = await prisma.patient.findUnique({
       where: { id },
       include: {
-        user: true,
+        user: { select: publicUserSelect },
         allergies: true,
         conditions: true,
         vitals: { orderBy: { recordedAt: 'desc' }, take: 10 },
@@ -99,7 +100,7 @@ export const createPatient = async (req: AuthRequest, res: Response) => {
           }
         }
       },
-      include: { user: true }
+      include: { user: { select: publicUserSelect } }
     });
 
     return res.status(201).json({ success: true, data: patient });
