@@ -35,6 +35,7 @@ class ChatRequest(BaseModel):
     context: Optional[str] = ""
 
 SAFETY_DISCLAIMER = "Disclaimer: This AI service provides informational and administrative summary support only. It is not a substitute for clinical judgment or medical diagnosis."
+ACTIVE_PROVIDER = "Local-Fallback-Deterministic"
 
 @app.get("/health")
 def health_check():
@@ -42,7 +43,7 @@ def health_check():
         "status": "ok",
         "service": "SHMS AI Engine",
         "version": "2.0.0",
-        "provider": os.getenv("AI_PROVIDER", "Local-Fallback-Deterministic")
+        "provider": ACTIVE_PROVIDER
     }
 
 @app.post("/api/ai/summarize-record")

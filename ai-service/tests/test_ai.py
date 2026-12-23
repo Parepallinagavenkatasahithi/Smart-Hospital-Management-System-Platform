@@ -9,6 +9,13 @@ def test_health_check():
     assert response.json()["status"] == "ok"
     assert "version" in response.json()
 
+def test_health_check_reports_the_active_provider(monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "Remote-Provider")
+
+    response = client.get("/health")
+
+    assert response.json()["provider"] == "Local-Fallback-Deterministic"
+
 def test_summarize_record():
     payload = {
         "patient_id": "P-100",
