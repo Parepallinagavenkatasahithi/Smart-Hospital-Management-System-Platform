@@ -18,6 +18,7 @@ import auditRoutes from './routes/audit.routes';
 import departmentRoutes from './routes/department.routes';
 import userRoutes from './routes/user.routes';
 import { errorHandler } from './middleware/error.middleware';
+import { notFoundHandler } from './middleware/not-found.middleware';
 
 dotenv.config();
 
@@ -50,6 +51,8 @@ app.use('/api/users', userRoutes);
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'OK', service: 'Smart Hospital Management System API', version: '2.0.0' });
 });
+
+app.use('/api', notFoundHandler);
 
 // Centralized error handling
 app.use(errorHandler);
