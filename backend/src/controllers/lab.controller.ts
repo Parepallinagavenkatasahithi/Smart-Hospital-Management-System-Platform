@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient, LabStatus } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { isLabStatus } from '../utils/labStatus';
 
 const prisma = new PrismaClient();
 
@@ -67,10 +68,17 @@ export const updateLabStatus = async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
     const { status, resultData } = req.body;
 
+    if (!isLabStatus(status)) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_LAB_STATUS', message: 'Laboratory status is invalid' }
+      });
+    }
+
     const labRequest = await prisma.labRequest.update({
       where: { id },
       data: {
-        status: status as LabStatus,
+        status,
         resultData: resultData || undefined
       }
     });
