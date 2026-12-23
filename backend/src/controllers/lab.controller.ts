@@ -20,7 +20,7 @@ export const getLabRequests = async (req: AuthRequest, res: Response) => {
     const requests = await prisma.labRequest.findMany({
       where,
       include: {
-        patient: { include: { user: true } },
+        patient: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
         test: true,
         samples: true,
         results: true,
