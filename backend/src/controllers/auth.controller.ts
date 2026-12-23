@@ -3,20 +3,23 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { parseLoginCredentials } from '../utils/loginCredentials';
 
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-jwt-key-for-shms-production';
 
 export const login = async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
+    const credentials = parseLoginCredentials(req.body);
 
-    if (!email || !password) {
+    if (!credentials) {
       return res.status(400).json({
         success: false,
         error: { code: 'BAD_REQUEST', message: 'Email and password are required' }
       });
     }
+
+    const { email, password } = credentials;
 
     const user = await prisma.user.findUnique({
       where: { email },
