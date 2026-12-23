@@ -1,5 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
+class ApiResponseError extends Error {}
+
 export const getAuthToken = () => localStorage.getItem('shms_token');
 export const setAuthToken = (token: string) => localStorage.setItem('shms_token', token);
 export const clearAuthToken = () => localStorage.removeItem('shms_token');
@@ -24,11 +26,15 @@ export async function apiFetch<T = any>(endpoint: string, options: RequestInit =
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data?.error?.message || data?.message || 'API Request Failed');
+      throw new ApiResponseError(data?.error?.message || data?.message || 'API Request Failed');
     }
 
     return data.data !== undefined ? data.data : data;
   } catch (error: any) {
+    if (error instanceof ApiResponseError) {
+      throw error;
+    }
+
     console.warn(`[SHMS Standalone Mode] Endpoint '${endpoint}' unreachable, serving comprehensive offline dataset.`);
 
     // 1. Users / Staff Directory Endpoint
