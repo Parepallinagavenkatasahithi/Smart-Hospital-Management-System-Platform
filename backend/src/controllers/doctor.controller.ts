@@ -24,7 +24,7 @@ export const getDoctors = async (req: AuthRequest, res: Response) => {
     const doctors = await prisma.staff.findMany({
       where,
       include: {
-        user: true,
+        user: { select: { id: true, firstName: true, lastName: true, email: true } },
         department: true
       },
       orderBy: { user: { firstName: 'asc' } }
