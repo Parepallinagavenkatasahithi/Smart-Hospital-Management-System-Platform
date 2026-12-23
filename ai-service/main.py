@@ -98,7 +98,7 @@ def chat_assistant(request: ChatRequest):
     elif any(term in msg_lower for term in ["billing", "invoice", "payment", "cost"]):
         reply = "Invoices and payment receipts are available in the Billing & Revenue module. Online settlement is supported."
     else:
-        reply = f"I am your SHMS Hospital Operations AI Assistant. I have logged your request regarding: '{request.message}'. How else can I help your clinical or administrative workflow today?"
+        reply = "I am your SHMS Hospital Operations AI Assistant. I can help with hospital services such as appointments, prescriptions, and billing."
 
     return {
         "reply": reply,
