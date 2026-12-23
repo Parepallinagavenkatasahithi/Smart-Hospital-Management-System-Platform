@@ -15,7 +15,11 @@ export const getMedicalRecords = async (req: AuthRequest, res: Response) => {
 
     if (req.user?.role === 'PATIENT') {
       const patient = await prisma.patient.findUnique({ where: { userId: req.user.userId } });
-      if (patient) where.patientId = patient.id;
+      if (!patient) {
+        return res.status(200).json({ success: true, data: [] });
+      }
+
+      where.patientId = patient.id;
     }
 
     const records = await prisma.medicalRecord.findMany({
