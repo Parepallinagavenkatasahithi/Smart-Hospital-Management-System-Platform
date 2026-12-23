@@ -50,6 +50,8 @@ Services exposed:
 - **Python FastAPI AI Engine:** `http://localhost:8000`
 - **PostgreSQL Database:** `localhost:5432`
 
+For backend browser access, set `BACKEND_ALLOWED_ORIGINS` to a comma-separated list of trusted frontend origins. It defaults to `http://localhost:5173` for local development.
+
 ---
 
 ### Option 2: Running Manual Development Servers
