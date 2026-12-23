@@ -37,18 +37,25 @@ export const getLabRequests = async (req: AuthRequest, res: Response) => {
 
 export const createLabRequest = async (req: AuthRequest, res: Response) => {
   try {
-    const { patientId, doctorId, testId, notes } = req.body;
-    let docId = doctorId;
-    if (req.user?.role === 'DOCTOR') {
-      const staff = await prisma.staff.findUnique({ where: { userId: req.user.userId } });
-      if (staff) docId = staff.id;
+    const { patientId, testId, notes } = req.body;
+    if (req.user?.role !== 'DOCTOR') {
+      return res.status(403).json({ success: false, error: { code: 'INSUFFICIENT_PERMISSIONS', message: 'Only doctors can order laboratory tests' } });
+    }
+
+    if (!patientId || !testId) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Patient and test are required' } });
+    }
+
+    const staff = await prisma.staff.findUnique({ where: { userId: req.user.userId } });
+    if (!staff) {
+      return res.status(403).json({ success: false, error: { code: 'DOCTOR_PROFILE_REQUIRED', message: 'A doctor profile is required to order laboratory tests' } });
     }
 
     const labRequest = await prisma.labRequest.create({
       data: {
         requestNo: `LR-${Date.now()}`,
         patientId,
-        doctorId: docId,
+        doctorId: staff.id,
         testId,
         notes,
         status: LabStatus.ORDERED
