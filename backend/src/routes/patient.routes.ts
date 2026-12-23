@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { getPatients, getPatientById, createPatient } from '../controllers/patient.controller';
-import { authenticateToken } from '../middleware/auth.middleware';
+import { authenticateToken, authorizeRoles } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.get('/', authenticateToken, getPatients);
+router.get('/', authenticateToken, authorizeRoles('DOCTOR', 'NURSE', 'RECEPTIONIST', 'MANAGEMENT'), getPatients);
 router.get('/:id', authenticateToken, getPatientById);
 router.post('/', authenticateToken, createPatient);
 
