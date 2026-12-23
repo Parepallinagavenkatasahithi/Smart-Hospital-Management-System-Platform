@@ -21,8 +21,8 @@ export const getMedicalRecords = async (req: AuthRequest, res: Response) => {
     const records = await prisma.medicalRecord.findMany({
       where,
       include: {
-        patient: { include: { user: true } },
-        doctor: { include: { user: true } },
+        patient: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
+        doctor: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
         clinicalNotesList: true,
         diagnoses: true,
         procedures: true
@@ -58,8 +58,8 @@ export const createMedicalRecord = async (req: AuthRequest, res: Response) => {
         followUpInstructions
       },
       include: {
-        patient: { include: { user: true } },
-        doctor: { include: { user: true } }
+        patient: { include: { user: { select: { id: true, firstName: true, lastName: true } } } },
+        doctor: { include: { user: { select: { id: true, firstName: true, lastName: true } } } }
       }
     });
 
