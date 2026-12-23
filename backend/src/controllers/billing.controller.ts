@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient, InvoiceStatus } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { parsePaymentAmount } from '../utils/paymentAmount';
 
 const prisma = new PrismaClient();
 
@@ -75,14 +76,22 @@ export const recordPayment = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Invoice not found' } });
     }
 
-    const newPaidAmount = invoice.paidAmount + parseFloat(amount);
+    const paymentAmount = parsePaymentAmount(amount, invoice.finalAmount - invoice.paidAmount);
+    if (paymentAmount === null) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_PAYMENT_AMOUNT', message: 'Payment must be positive and no greater than the outstanding balance' }
+      });
+    }
+
+    const newPaidAmount = invoice.paidAmount + paymentAmount;
     const newStatus = newPaidAmount >= invoice.finalAmount ? InvoiceStatus.PAID : InvoiceStatus.PARTIALLY_PAID;
 
     const payment = await prisma.payment.create({
       data: {
         receiptNo: `RCP-${Date.now()}`,
         invoiceId,
-        amount: parseFloat(amount),
+        amount: paymentAmount,
         paymentMethod: paymentMethod || 'CASH'
       }
     });
