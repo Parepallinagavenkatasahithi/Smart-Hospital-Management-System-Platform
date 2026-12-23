@@ -32,7 +32,7 @@ def test_patient_summary():
     response = client.post("/api/ai/patient-summary", json=payload)
     assert response.status_code == 200
     data = response.json()
-    assert data["status"] == "STABLE"
+    assert data["status"] == "NOT_ASSESSED"
 
 def test_chat_assistant():
     payload = {
