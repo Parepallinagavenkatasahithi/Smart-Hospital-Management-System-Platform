@@ -3,9 +3,10 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { getJwtSecret } from '../utils/jwtSecret';
 
 const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-jwt-key-for-shms-production';
+const JWT_SECRET = getJwtSecret();
 
 export const login = async (req: Request, res: Response) => {
   try {
