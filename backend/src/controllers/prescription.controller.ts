@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { parsePrescriptionItems } from '../utils/prescriptionItems';
 
 const prisma = new PrismaClient();
 
@@ -34,10 +35,25 @@ export const getPrescriptions = async (req: AuthRequest, res: Response) => {
 export const createPrescription = async (req: AuthRequest, res: Response) => {
   try {
     const { patientId, doctorId, notes, items } = req.body;
+    const parsedItems = parsePrescriptionItems(items);
+    if (typeof patientId !== 'string' || patientId.trim() === '' || !parsedItems) {
+      return res.status(400).json({
+        success: false,
+        error: { code: 'INVALID_PRESCRIPTION', message: 'A patient and at least one valid prescription item are required' }
+      });
+    }
+
     let docId = doctorId;
     if (req.user?.role === 'DOCTOR') {
       const staff = await prisma.staff.findUnique({ where: { userId: req.user.userId } });
-      if (staff) docId = staff.id;
+      if (!staff) {
+        return res.status(404).json({
+          success: false,
+          error: { code: 'DOCTOR_PROFILE_NOT_FOUND', message: 'Doctor profile not found' }
+        });
+      }
+
+      docId = staff.id;
     }
 
     const prescription = await prisma.prescription.create({
@@ -47,7 +63,7 @@ export const createPrescription = async (req: AuthRequest, res: Response) => {
         doctorId: docId,
         notes,
         items: {
-          create: items.map((item: any) => ({
+          create: parsedItems.map((item) => ({
             medicineId: item.medicineId,
             dosage: item.dosage,
             frequency: item.frequency,
