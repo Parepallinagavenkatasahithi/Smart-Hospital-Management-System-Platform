@@ -66,6 +66,9 @@ export const updateLabStatus = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const { status, resultData } = req.body;
+    if (status === LabStatus.COMPLETED && (typeof resultData !== 'string' || !resultData.trim())) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'A result is required to complete a lab request' } });
+    }
 
     const labRequest = await prisma.labRequest.update({
       where: { id },
