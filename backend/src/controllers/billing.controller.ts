@@ -37,6 +37,13 @@ export const getInvoices = async (req: AuthRequest, res: Response) => {
 export const createInvoice = async (req: AuthRequest, res: Response) => {
   try {
     const { patientId, items, dueDate } = req.body;
+    let parsedDueDate: Date | undefined;
+    if (dueDate !== undefined && dueDate !== null && dueDate !== '') {
+      if (typeof dueDate !== 'string' || Number.isNaN(Date.parse(dueDate))) {
+        return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Invalid invoice due date' } });
+      }
+      parsedDueDate = new Date(dueDate);
+    }
 
     const totalAmount = items.reduce((sum: number, item: any) => sum + (item.unitPrice * (item.quantity || 1)), 0);
     const invoice = await prisma.invoice.create({
@@ -47,7 +54,7 @@ export const createInvoice = async (req: AuthRequest, res: Response) => {
         finalAmount: totalAmount,
         paidAmount: 0,
         status: InvoiceStatus.PENDING,
-        dueDate: dueDate ? new Date(dueDate) : new Date(Date.now() + 14 * 86400000),
+        dueDate: parsedDueDate || new Date(Date.now() + 14 * 86400000),
         items: {
           create: items.map((item: any) => ({
             description: item.description,
