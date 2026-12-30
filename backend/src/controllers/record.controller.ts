@@ -6,8 +6,11 @@ const prisma = new PrismaClient();
 
 export const getMedicalRecords = async (req: AuthRequest, res: Response) => {
   try {
-    const patientId = req.query.patientId as string;
-    const doctorId = req.query.doctorId as string;
+    const { patientId, doctorId } = req.query;
+    if ((patientId !== undefined && typeof patientId !== 'string') ||
+        (doctorId !== undefined && typeof doctorId !== 'string')) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Record filters must be strings' } });
+    }
 
     const where: any = {};
     if (patientId) where.patientId = patientId;
