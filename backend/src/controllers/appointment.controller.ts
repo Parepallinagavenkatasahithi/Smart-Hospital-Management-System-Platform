@@ -56,12 +56,20 @@ export const createAppointment = async (req: AuthRequest, res: Response) => {
     const { patientId, doctorId, departmentId, appointmentDate, timeSlot, reason } = req.body;
 
     let targetPatientId = patientId;
+    let targetDoctorId = doctorId;
+    if (req.user?.role === 'DOCTOR') {
+      const staff = await prisma.staff.findUnique({ where: { userId: req.user.userId } });
+      if (!staff) {
+        return res.status(403).json({ success: false, error: { code: 'FORBIDDEN', message: 'Doctor profile not found' } });
+      }
+      targetDoctorId = staff.id;
+    }
     if (req.user?.role === 'PATIENT') {
       const p = await prisma.patient.findUnique({ where: { userId: req.user.userId } });
       if (p) targetPatientId = p.id;
     }
 
-    if (!targetPatientId || !doctorId || !departmentId || !appointmentDate) {
+    if (!targetPatientId || !targetDoctorId || !departmentId || !appointmentDate) {
       return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Missing required appointment parameters' } });
     }
 
@@ -69,7 +77,7 @@ export const createAppointment = async (req: AuthRequest, res: Response) => {
       data: {
         appointmentNo: `APT-${Date.now()}`,
         patientId: targetPatientId,
-        doctorId,
+        doctorId: targetDoctorId,
         departmentId,
         appointmentDate: new Date(appointmentDate),
         timeSlot: timeSlot || '09:00 AM',
