@@ -66,6 +66,29 @@ export const updateLabStatus = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
     const { status, resultData } = req.body;
+    if (!Object.values(LabStatus).includes(status as LabStatus)) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Invalid lab request status' } });
+    }
+    if (status === LabStatus.COMPLETED && (typeof resultData !== 'string' || !resultData.trim())) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'A result is required to complete a lab request' } });
+    }
+
+    const currentRequest = await prisma.labRequest.findUnique({ where: { id } });
+    if (!currentRequest) {
+      return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Lab request not found' } });
+    }
+
+    const allowedTransitions: Record<string, LabStatus[]> = {
+      [LabStatus.ORDERED]: [LabStatus.PENDING, LabStatus.SAMPLE_COLLECTED, LabStatus.CANCELLED],
+      [LabStatus.PENDING]: [LabStatus.SAMPLE_COLLECTED, LabStatus.CANCELLED],
+      [LabStatus.SAMPLE_COLLECTED]: [LabStatus.PROCESSING, LabStatus.CANCELLED],
+      [LabStatus.PROCESSING]: [LabStatus.COMPLETED, LabStatus.CANCELLED],
+      [LabStatus.COMPLETED]: [],
+      [LabStatus.CANCELLED]: []
+    };
+    if (!allowedTransitions[currentRequest.status]?.includes(status as LabStatus)) {
+      return res.status(409).json({ success: false, error: { code: 'CONFLICT', message: 'Invalid lab request status transition' } });
+    }
 
     const labRequest = await prisma.labRequest.update({
       where: { id },
