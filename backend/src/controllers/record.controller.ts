@@ -43,7 +43,10 @@ export const createMedicalRecord = async (req: AuthRequest, res: Response) => {
     let docId = doctorId;
     if (req.user?.role === 'DOCTOR') {
       const staff = await prisma.staff.findUnique({ where: { userId: req.user.userId } });
-      if (staff) docId = staff.id;
+      if (!staff) {
+        return res.status(403).json({ success: false, error: { code: 'FORBIDDEN', message: 'Doctor profile not found' } });
+      }
+      docId = staff.id;
     }
 
     const record = await prisma.medicalRecord.create({
