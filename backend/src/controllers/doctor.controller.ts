@@ -8,6 +8,9 @@ export const getDoctors = async (req: AuthRequest, res: Response) => {
   try {
     const departmentId = req.query.departmentId as string;
     const search = req.query.search as string;
+    if (search && search.length > 100) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Search cannot exceed 100 characters' } });
+    }
 
     const where: any = {
       user: { role: 'DOCTOR' }
