@@ -49,6 +49,9 @@ export const toggleUserStatus = async (req: AuthRequest, res: Response) => {
     const { id } = req.params;
     const user = await prisma.user.findUnique({ where: { id } });
     if (!user) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'User not found' } });
+    if (user.id === req.user?.userId && user.isActive) {
+      return res.status(409).json({ success: false, error: { code: 'CONFLICT', message: 'You cannot deactivate your own account' } });
+    }
 
     const updated = await prisma.user.update({
       where: { id },
