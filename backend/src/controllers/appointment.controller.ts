@@ -9,8 +9,11 @@ export const getAppointments = async (req: AuthRequest, res: Response) => {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 20;
     const status = req.query.status as string;
-    const doctorId = req.query.doctorId as string;
-    const patientId = req.query.patientId as string;
+    const { doctorId, patientId } = req.query;
+    if ((doctorId !== undefined && typeof doctorId !== 'string') ||
+        (patientId !== undefined && typeof patientId !== 'string')) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Appointment filters must be strings' } });
+    }
     const skip = (page - 1) * limit;
 
     const where: any = {};
