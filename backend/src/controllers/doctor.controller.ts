@@ -6,8 +6,11 @@ const prisma = new PrismaClient();
 
 export const getDoctors = async (req: AuthRequest, res: Response) => {
   try {
-    const departmentId = req.query.departmentId as string;
-    const search = req.query.search as string;
+    const { departmentId, search } = req.query;
+    if ((departmentId !== undefined && typeof departmentId !== 'string') ||
+        (search !== undefined && typeof search !== 'string')) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Search filters must be strings' } });
+    }
 
     const where: any = {
       user: { role: 'DOCTOR' }
