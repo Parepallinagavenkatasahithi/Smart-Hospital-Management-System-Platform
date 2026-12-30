@@ -9,6 +9,9 @@ export const getPatients = async (req: AuthRequest, res: Response) => {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 20;
     const search = (req.query.search as string) || '';
+    if (search.length > 100) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Search cannot exceed 100 characters' } });
+    }
     const skip = (page - 1) * limit;
 
     const where: any = search ? {
