@@ -39,6 +39,9 @@ export const getMedicalRecords = async (req: AuthRequest, res: Response) => {
 export const createMedicalRecord = async (req: AuthRequest, res: Response) => {
   try {
     const { patientId, doctorId, symptoms, diagnosis, clinicalNotes, vitals, followUpInstructions } = req.body;
+    if (vitals !== undefined && vitals !== null && (typeof vitals !== 'object' || Array.isArray(vitals))) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Vitals must be an object' } });
+    }
 
     let docId = doctorId;
     if (req.user?.role === 'DOCTOR') {
