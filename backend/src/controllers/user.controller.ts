@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Role } from '@prisma/client';
 import { AuthRequest } from '../middleware/auth.middleware';
 
 const prisma = new PrismaClient();
@@ -8,7 +8,10 @@ export const getUsers = async (req: AuthRequest, res: Response) => {
   try {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 20;
-    const role = req.query.role as string;
+    const role = req.query.role;
+    if (role !== undefined && (typeof role !== 'string' || !Object.values(Role).includes(role as Role))) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Invalid user role filter' } });
+    }
     const skip = (page - 1) * limit;
 
     const where: any = {};
