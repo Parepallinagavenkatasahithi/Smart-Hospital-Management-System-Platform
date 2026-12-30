@@ -65,6 +65,11 @@ export const createAppointment = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Missing required appointment parameters' } });
     }
 
+    const normalizedTimeSlot = timeSlot || '09:00 AM';
+    if (typeof normalizedTimeSlot !== 'string' || !/^(0?[1-9]|1[0-2]):[0-5]\d (AM|PM)$/.test(normalizedTimeSlot)) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Invalid appointment time slot' } });
+    }
+
     const appointment = await prisma.appointment.create({
       data: {
         appointmentNo: `APT-${Date.now()}`,
@@ -72,7 +77,7 @@ export const createAppointment = async (req: AuthRequest, res: Response) => {
         doctorId,
         departmentId,
         appointmentDate: new Date(appointmentDate),
-        timeSlot: timeSlot || '09:00 AM',
+        timeSlot: normalizedTimeSlot,
         reason,
         status: AppointmentStatus.SCHEDULED
       },
