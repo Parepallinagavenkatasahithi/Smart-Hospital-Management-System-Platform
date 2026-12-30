@@ -38,6 +38,12 @@ export const getLabRequests = async (req: AuthRequest, res: Response) => {
 export const createLabRequest = async (req: AuthRequest, res: Response) => {
   try {
     const { patientId, doctorId, testId, notes } = req.body;
+    if (typeof patientId !== 'string' || !patientId.trim() ||
+        typeof testId !== 'string' || !testId.trim() ||
+        (req.user?.role !== 'DOCTOR' && (typeof doctorId !== 'string' || !doctorId.trim()))) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Patient, test, and doctor are required' } });
+    }
+
     let docId = doctorId;
     if (req.user?.role === 'DOCTOR') {
       const staff = await prisma.staff.findUnique({ where: { userId: req.user.userId } });
