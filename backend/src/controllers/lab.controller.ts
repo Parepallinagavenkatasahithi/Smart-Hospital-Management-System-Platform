@@ -7,6 +7,9 @@ const prisma = new PrismaClient();
 export const getLabRequests = async (req: AuthRequest, res: Response) => {
   try {
     const status = req.query.status as string;
+    if (status && !Object.values(LabStatus).includes(status as LabStatus)) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Invalid lab request status' } });
+    }
     const patientId = req.query.patientId as string;
     const where: any = {};
     if (status) where.status = status;
