@@ -8,6 +8,9 @@ export const getInvoices = async (req: AuthRequest, res: Response) => {
   try {
     const patientId = req.query.patientId as string;
     const status = req.query.status as string;
+    if (status && !Object.values(InvoiceStatus).includes(status as InvoiceStatus)) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Invalid invoice status' } });
+    }
 
     const where: any = {};
     if (patientId) where.patientId = patientId;
