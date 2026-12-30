@@ -72,6 +72,9 @@ export const getPatientById = async (req: AuthRequest, res: Response) => {
 export const createPatient = async (req: AuthRequest, res: Response) => {
   try {
     const { firstName, lastName, email, phone, dateOfBirth, gender, bloodGroup, address, emergencyContact, allergies, medicalHistory } = req.body;
+    if (typeof dateOfBirth !== 'string' || Number.isNaN(Date.parse(dateOfBirth)) || new Date(dateOfBirth) > new Date()) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'A valid past date of birth is required' } });
+    }
 
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
