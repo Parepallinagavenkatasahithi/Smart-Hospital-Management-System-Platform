@@ -74,6 +74,9 @@ export const recordPayment = async (req: AuthRequest, res: Response) => {
     if (!invoice) {
       return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Invoice not found' } });
     }
+    if (invoice.status === InvoiceStatus.CANCELLED || invoice.status === InvoiceStatus.REFUNDED) {
+      return res.status(409).json({ success: false, error: { code: 'CONFLICT', message: 'Cannot record payments for cancelled or refunded invoices' } });
+    }
 
     const newPaidAmount = invoice.paidAmount + parseFloat(amount);
     const newStatus = newPaidAmount >= invoice.finalAmount ? InvoiceStatus.PAID : InvoiceStatus.PARTIALLY_PAID;
