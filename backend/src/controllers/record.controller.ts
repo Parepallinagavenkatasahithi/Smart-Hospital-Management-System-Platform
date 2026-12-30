@@ -39,6 +39,10 @@ export const getMedicalRecords = async (req: AuthRequest, res: Response) => {
 export const createMedicalRecord = async (req: AuthRequest, res: Response) => {
   try {
     const { patientId, doctorId, symptoms, diagnosis, clinicalNotes, vitals, followUpInstructions } = req.body;
+    if (typeof patientId !== 'string' || !patientId.trim() ||
+        (req.user?.role !== 'DOCTOR' && (typeof doctorId !== 'string' || !doctorId.trim()))) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Patient and doctor are required' } });
+    }
 
     let docId = doctorId;
     if (req.user?.role === 'DOCTOR') {
