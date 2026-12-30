@@ -9,6 +9,9 @@ export const getAppointments = async (req: AuthRequest, res: Response) => {
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 20;
     const status = req.query.status as string;
+    if (status && !Object.values(AppointmentStatus).includes(status as AppointmentStatus)) {
+      return res.status(400).json({ success: false, error: { code: 'BAD_REQUEST', message: 'Invalid appointment status' } });
+    }
     const doctorId = req.query.doctorId as string;
     const patientId = req.query.patientId as string;
     const skip = (page - 1) * limit;
